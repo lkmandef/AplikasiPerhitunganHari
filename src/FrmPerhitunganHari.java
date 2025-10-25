@@ -26,21 +26,136 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlTop = new javax.swing.JPanel();
+        pnlForm = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        cmbBulan = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        spTahun = new javax.swing.JSpinner();
+        jLabel3 = new javax.swing.JLabel();
+        txtJumlahHari = new javax.swing.JTextField();
+        jLabel4 = new javax.swing.JLabel();
+        btnHitung = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
+        lblHariPertama = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        lblHariTerakhir = new javax.swing.JLabel();
+        pnlCalendar = new javax.swing.JPanel();
+        jCalendar1 = new com.toedter.calendar.JCalendar();
+        pnlDiff = new javax.swing.JPanel();
+        jLabel6 = new javax.swing.JLabel();
+        dcMulai = new com.toedter.calendar.JDateChooser();
+        jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        dcSelesai = new com.toedter.calendar.JDateChooser();
+        btnSelisih = new javax.swing.JButton();
+        jLabel10 = new javax.swing.JLabel();
+        txtSelisih = new javax.swing.JTextField();
+        jLabel11 = new javax.swing.JLabel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        pnlTop.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(220, 220, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8)));
+        pnlTop.setLayout(new java.awt.GridLayout(1, 2, 10, 0));
+
+        pnlForm.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        pnlForm.setLayout(new java.awt.GridLayout(0, 2, 8, 6));
+
+        jLabel1.setText("Bulan");
+        pnlForm.add(jLabel1);
+
+        cmbBulan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        pnlForm.add(cmbBulan);
+
+        jLabel2.setText("Tahun");
+        pnlForm.add(jLabel2);
+        pnlForm.add(spTahun);
+
+        jLabel3.setText("Jumlah Hari");
+        pnlForm.add(jLabel3);
+
+        txtJumlahHari.setText("jTextField1");
+        pnlForm.add(txtJumlahHari);
+        pnlForm.add(jLabel4);
+
+        btnHitung.setText("jButton1");
+        pnlForm.add(btnHitung);
+
+        jLabel5.setText("Hari Pertama");
+        pnlForm.add(jLabel5);
+
+        lblHariPertama.setText("jLabel6");
+        pnlForm.add(lblHariPertama);
+
+        jLabel7.setText("Hari Terakhir");
+        pnlForm.add(jLabel7);
+
+        lblHariTerakhir.setText("jLabel8");
+        pnlForm.add(lblHariTerakhir);
+
+        pnlTop.add(pnlForm);
+
+        pnlCalendar.setLayout(new java.awt.GridLayout(1, 1));
+
+        jCalendar1.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        pnlCalendar.add(jCalendar1);
+
+        pnlTop.add(pnlCalendar);
+
+        pnlDiff.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        pnlDiff.setLayout(new java.awt.GridLayout(0, 3, 8, 6));
+
+        jLabel6.setText("Mulai");
+        pnlDiff.add(jLabel6);
+        pnlDiff.add(dcMulai);
+        pnlDiff.add(jLabel8);
+
+        jLabel9.setText("Selesai");
+        pnlDiff.add(jLabel9);
+        pnlDiff.add(dcSelesai);
+
+        btnSelisih.setText("jButton1");
+        pnlDiff.add(btnSelisih);
+
+        jLabel10.setText("Selisih");
+        pnlDiff.add(jLabel10);
+
+        txtSelisih.setEditable(false);
+        txtSelisih.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtSelisihActionPerformed(evt);
+            }
+        });
+        pnlDiff.add(txtSelisih);
+        pnlDiff.add(jLabel11);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlTop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlDiff, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(23, 23, 23)
+                .addComponent(pnlTop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(pnlDiff, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtSelisihActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSelisihActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtSelisihActionPerformed
 
     /**
      * @param args the command line arguments
@@ -78,5 +193,31 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnHitung;
+    private javax.swing.JButton btnSelisih;
+    private javax.swing.JComboBox<String> cmbBulan;
+    private com.toedter.calendar.JDateChooser dcMulai;
+    private com.toedter.calendar.JDateChooser dcSelesai;
+    private com.toedter.calendar.JCalendar jCalendar1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JLabel lblHariPertama;
+    private javax.swing.JLabel lblHariTerakhir;
+    private javax.swing.JPanel pnlCalendar;
+    private javax.swing.JPanel pnlDiff;
+    private javax.swing.JPanel pnlForm;
+    private javax.swing.JPanel pnlTop;
+    private javax.swing.JSpinner spTahun;
+    private javax.swing.JTextField txtJumlahHari;
+    private javax.swing.JTextField txtSelisih;
     // End of variables declaration//GEN-END:variables
 }
