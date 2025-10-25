@@ -8,14 +8,114 @@
  *
  * @author loona
  */
+import java.time.*;
+import java.time.format.TextStyle;
+import java.util.Locale;
+import java.text.DecimalFormat;
+import javax.swing.JSpinner;
+import java.time.format.DateTimeFormatter;
+
 public class FrmPerhitunganHari extends javax.swing.JFrame {
 
-    /**
-     * Creates new form FrmPerhitunganHari
-     */
+    private static final Locale LOCALE_ID = new Locale("id","ID");
+    private static final DateTimeFormatter FMT_TGL_ID =
+        DateTimeFormatter.ofPattern("dd MMMM yyyy", LOCALE_ID);
+    
     public FrmPerhitunganHari() {
         initComponents();
+        getRootPane().setDefaultButton(btnHitung);
+        setLocationRelativeTo(null);
+        Judul.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        Judul.setText("Aplikasi Perhitungan Hari");
+        calBulanTahun.setLocale(LOCALE_ID);                 // JCalendar pakai bahasa Indonesia
+        dcMulai.setLocale(LOCALE_ID);
+        dcSelesai.setLocale(LOCALE_ID);
+        dcMulai.setDateFormatString("dd MMMM yyyy");        // tampilan date chooser
+        dcSelesai.setDateFormatString("dd MMMM yyyy");
+
+
+        
+        
+
+// isi combo bulan (Indonesia)
+String[] bulanID = {"Januari","Februari","Maret","April","Mei","Juni",
+                    "Juli","Agustus","September","Oktober","November","Desember"};
+cmbBulan.setModel(new javax.swing.DefaultComboBoxModel<>(bulanID));
+
+// model spinner tahun
+spTahun.setModel(new javax.swing.SpinnerNumberModel(2025, 1, 9999, 1));
+JSpinner.NumberEditor ed = new JSpinner.NumberEditor(spTahun, "0"); // atau "####"
+DecimalFormat fmt = (DecimalFormat) ed.getFormat();
+fmt.setGroupingUsed(false);            // no 2,025 —> 2025
+spTahun.setEditor(ed);
+
+// sinkron awal calendar ← controls
+updateCalendarFromControls();
+
+// EVENTS
+btnHitung.addActionListener(e -> hitungJumlahHari());
+spTahun.addChangeListener(e -> updateCalendarFromControls());
+cmbBulan.addActionListener(e -> updateCalendarFromControls());
+
+calBulanTahun.addPropertyChangeListener(evt -> {
+    if ("calendar".equals(evt.getPropertyName())) updateControlsFromCalendar();
+});
+
+btnSelisih.addActionListener(e -> hitungSelisih());
+
     }
+    private void updateCalendarFromControls() {
+    int bulanIdx = Math.max(0, cmbBulan.getSelectedIndex()); // 0..11
+    int tahun = (int) spTahun.getValue();
+    java.util.Calendar c = calBulanTahun.getCalendar();
+    c.set(java.util.Calendar.YEAR, tahun);
+    c.set(java.util.Calendar.MONTH, bulanIdx);
+    c.set(java.util.Calendar.DAY_OF_MONTH, 1);
+    calBulanTahun.setCalendar(c);
+}
+
+private void updateControlsFromCalendar() {
+    java.util.Calendar c = calBulanTahun.getCalendar();
+    cmbBulan.setSelectedIndex(c.get(java.util.Calendar.MONTH));
+    spTahun.setValue(c.get(java.util.Calendar.YEAR));
+}
+
+private void hitungJumlahHari() {
+    int bulan1to12 = cmbBulan.getSelectedIndex() + 1; // 1..12
+    int tahun = (int) spTahun.getValue();
+
+    YearMonth ym = YearMonth.of(tahun, bulan1to12);
+    int jml = ym.lengthOfMonth();
+    txtJumlahHari.setText(String.valueOf(jml));
+
+    LocalDate first = ym.atDay(1);
+    LocalDate last  = ym.atEndOfMonth();
+
+    lblHariPertama.setText(
+        first.getDayOfWeek().getDisplayName(TextStyle.FULL, LOCALE_ID)
+        + ", " + first.format(FMT_TGL_ID)
+    );
+    lblHariTerakhir.setText(
+        last.getDayOfWeek().getDisplayName(TextStyle.FULL, LOCALE_ID)
+        + ", " + last.format(FMT_TGL_ID)
+    );
+}
+
+private void hitungSelisih() {
+    java.util.Date d1 = dcMulai.getDate();
+    java.util.Date d2 = dcSelesai.getDate();
+
+    if (d1 == null || d2 == null) {
+        txtSelisih.setText("Tanggal belum lengkap.");
+        return;
+    }
+    LocalDate start = d1.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    LocalDate end   = d2.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+    long days = Duration.between(start.atStartOfDay(), end.atStartOfDay()).toDays();
+    txtSelisih.setText(days + " hari"); // biarkan minus jika end < start (jelas)
+}
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -26,6 +126,7 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        Judul = new javax.swing.JLabel();
         pnlTop = new javax.swing.JPanel();
         pnlForm = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -41,7 +142,7 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
         jLabel7 = new javax.swing.JLabel();
         lblHariTerakhir = new javax.swing.JLabel();
         pnlCalendar = new javax.swing.JPanel();
-        jCalendar1 = new com.toedter.calendar.JCalendar();
+        calBulanTahun = new com.toedter.calendar.JCalendar();
         pnlDiff = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         dcMulai = new com.toedter.calendar.JDateChooser();
@@ -55,68 +156,84 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        pnlTop.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(220, 220, 220)), javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8)));
+        Judul.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
+        Judul.setText("Aplikasi Perhitungan Hari");
+
+        pnlTop.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(102, 102, 102)), javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8)));
         pnlTop.setLayout(new java.awt.GridLayout(1, 2, 10, 0));
 
         pnlForm.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
         pnlForm.setLayout(new java.awt.GridLayout(0, 2, 8, 6));
 
+        jLabel1.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel1.setText("Bulan");
         pnlForm.add(jLabel1);
 
         cmbBulan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         pnlForm.add(cmbBulan);
 
+        jLabel2.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel2.setText("Tahun");
         pnlForm.add(jLabel2);
         pnlForm.add(spTahun);
 
+        jLabel3.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel3.setText("Jumlah Hari");
         pnlForm.add(jLabel3);
 
-        txtJumlahHari.setText("jTextField1");
+        txtJumlahHari.setEditable(false);
         pnlForm.add(txtJumlahHari);
         pnlForm.add(jLabel4);
 
-        btnHitung.setText("jButton1");
+        btnHitung.setText("Hitung");
+        btnHitung.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnHitungActionPerformed(evt);
+            }
+        });
         pnlForm.add(btnHitung);
 
+        jLabel5.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel5.setText("Hari Pertama");
         pnlForm.add(jLabel5);
 
-        lblHariPertama.setText("jLabel6");
+        lblHariPertama.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         pnlForm.add(lblHariPertama);
 
+        jLabel7.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel7.setText("Hari Terakhir");
         pnlForm.add(jLabel7);
 
-        lblHariTerakhir.setText("jLabel8");
+        lblHariTerakhir.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         pnlForm.add(lblHariTerakhir);
 
         pnlTop.add(pnlForm);
 
         pnlCalendar.setLayout(new java.awt.GridLayout(1, 1));
 
-        jCalendar1.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        pnlCalendar.add(jCalendar1);
+        calBulanTahun.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        pnlCalendar.add(calBulanTahun);
 
         pnlTop.add(pnlCalendar);
 
         pnlDiff.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8));
         pnlDiff.setLayout(new java.awt.GridLayout(0, 3, 8, 6));
 
+        jLabel6.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel6.setText("Mulai");
         pnlDiff.add(jLabel6);
         pnlDiff.add(dcMulai);
         pnlDiff.add(jLabel8);
 
+        jLabel9.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel9.setText("Selesai");
         pnlDiff.add(jLabel9);
         pnlDiff.add(dcSelesai);
 
-        btnSelisih.setText("jButton1");
+        btnSelisih.setText("Selisih");
         pnlDiff.add(btnSelisih);
 
+        jLabel10.setFont(new java.awt.Font("Tahoma", 0, 14)); // NOI18N
         jLabel10.setText("Selisih");
         pnlDiff.add(jLabel10);
 
@@ -135,15 +252,18 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlTop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlDiff, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(pnlTop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlDiff, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(Judul, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(23, 23, 23)
+                .addContainerGap()
+                .addComponent(Judul)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pnlTop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(pnlDiff, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -156,6 +276,10 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
     private void txtSelisihActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSelisihActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtSelisihActionPerformed
+
+    private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnHitungActionPerformed
 
     /**
      * @param args the command line arguments
@@ -193,12 +317,13 @@ public class FrmPerhitunganHari extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel Judul;
     private javax.swing.JButton btnHitung;
     private javax.swing.JButton btnSelisih;
+    private com.toedter.calendar.JCalendar calBulanTahun;
     private javax.swing.JComboBox<String> cmbBulan;
     private com.toedter.calendar.JDateChooser dcMulai;
     private com.toedter.calendar.JDateChooser dcSelesai;
-    private com.toedter.calendar.JCalendar jCalendar1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
